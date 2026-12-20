@@ -182,9 +182,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 </div>
 
 <div class="panel">
-<h2>C Major Diatonic Harmony</h2>
-<div id="diatonic" class="cards"></div>
+  <h2>Chord Tone Fretboard</h2>
+  <div id="chordInfo" class="cards"></div>
+  <div class="fretwrap">
+    <div id="chordBoard" class="fretboard"></div>
+  </div>
+  <div class="muted">
+    コード構成音のみ表示。ルート音は緑、それ以外は金色。
+  </div>
 </div>
+
 
 <div class="panel">
 <h2>コード進行チェック</h2>
@@ -417,9 +424,68 @@ function analyzeChord(){
     <ul>${scales[type].map(s=>`<li>${s}</li>`).join('')}</ul>
     <p class="muted">候補はコード単体からの基本的な提案です。
     実際の選択には前後のコード、メロディ、機能和声を考慮します。</p>`;
-}
+  renderChordMap();}
 
 function renderDiatonic(){
+  
+function renderChordMap() {
+  const root = +$('chordRoot').value;
+  const type = $('chordType').value;
+
+  const chordIntervals = {
+    maj7: [0, 4, 7, 11],
+    m7: [0, 3, 7, 10],
+    7: [0, 4, 7, 10],
+    m7b5: [0, 3, 6, 10],
+    dim7: [0, 3, 6, 9]
+  };
+
+  const degrees = {
+    maj7: ['1', '3', '5', '7'],
+    m7: ['1', '♭3', '5', '♭7'],
+    7: ['1', '3', '5', '♭7'],
+    m7b5: ['1', '♭3', '♭5', '♭7'],
+    dim7: ['1', '♭3', '♭5', '♭♭7']
+  };
+
+  const intervals = chordIntervals[type];
+  const tones = intervals.map(i => (root + i) % 12);
+
+  $('chordInfo').innerHTML = intervals.map((i, index) => `
+    <div class="card">
+      <strong>${NOTES[(root + i) % 12]}</strong>
+      <span class="muted">${degrees[type][index]}</span>
+    </div>
+  `).join('');
+
+  let html = '';
+
+  for (let s = 5; s >= 0; s--) {
+    html += `<div class="string">
+      <span class="stringname">${STRINGS[s]}</span>`;
+
+    for (let f = 0; f <= 12; f++) {
+      const note = (TUNING[s] + f) % 12;
+      const index = tones.indexOf(note);
+
+      let dot = '';
+
+      if (index !== -1) {
+        const cls = index === 0 ? 'root' : 'scale';
+        dot = `<span class="dot ${cls}">
+          ${NOTES[note]}
+        </span>`;
+      }
+
+      html += `<div class="fret">${dot}</div>`;
+    }
+
+    html += '</div>';
+  }
+
+  $('chordBoard').innerHTML = html;
+}
+
   const chords=[
     ['Cmaj7','I'],['Dm7','ii'],['Em7','iii'],
     ['Fmaj7','IV'],['G7','V'],['Am7','vi'],
@@ -496,6 +562,10 @@ $('progressionBtn').onclick=progressionAnalysis;
 
 ['root','scale','display'].forEach(id=>{
   $(id).addEventListener('change',renderBoard);
+});
+
+['chordRoot', 'chordType'].forEach(id => {
+  $(id).addEventListener('change', analyzeChord);
 });
 
 document.querySelectorAll('[data-page]').forEach(button=>{
