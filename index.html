@@ -247,6 +247,15 @@ const $ = id => document.getElementById(id);
 
 // ルート音の選択肢を設定
 ['root', 'chordRoot'].forEach(id => {
+  
+const triadRoot = $('triadRoot');
+
+triadRoot.innerHTML = NOTES.map((note, i) =>
+  `<option value="${i}">${note}</option>`
+).join('');
+
+triadRoot.value = '0';
+
   const select = $(id);
   select.innerHTML = NOTES.map((note, i) =>
     `<option value="${i}">${note}</option>`
