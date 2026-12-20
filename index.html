@@ -643,7 +643,10 @@ $('progressionBtn').onclick=progressionAnalysis;
 
 ['chordRoot', 'chordType'].forEach(id => {
   $(id).addEventListener('change', analyzeChord);
-});
+});['triadRoot', 'triadType', 'triadInversion', 'triadStrings']
+  .forEach(id => {
+    $(id).addEventListener('change', renderTriad);
+  });
 
 document.querySelectorAll('[data-page]').forEach(button=>{
   button.onclick=()=>{
