@@ -22,6 +22,7 @@
 body{
   margin:0;background:var(--bg);color:var(--text);
   font-family:system-ui,sans-serif;font-size:15px
+}
 header{
   padding:18px;background:#111a25;
   border-bottom:1px solid var(--line)
@@ -500,6 +501,8 @@ document.querySelectorAll('[data-page]').forEach(button=>{
 
 renderBoard();
 renderDiatonic();
+</script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
