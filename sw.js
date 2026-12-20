@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "guitar-theory-lab-v4";
+const CACHE_NAME = "guitar-theory-lab-v5";
 
 const FILES = [
   "/guitar-theory-lab/",
