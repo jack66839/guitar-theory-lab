@@ -236,6 +236,17 @@ const NOTES=[
 'F#','G','G#','A','A#','B'
 ];
 
+const $ = id => document.getElementById(id);
+
+// ルート音の選択肢を設定
+['root', 'chordRoot'].forEach(id => {
+  const select = $(id);
+  select.innerHTML = NOTES.map((note, i) =>
+    `<option value="${i}">${note}</option>`
+  ).join('');
+  select.value = '0';
+});
+
 const TUNING=[40,45,50,55,59,64];
 const STRINGS=['E','A','D','G','B','E'];
 const SCALES = {
