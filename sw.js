@@ -1,9 +1,10 @@
 
-const CACHE_NAME = "guitar-theory-lab-v8";
+const CACHE_NAME = "guitar-theory-lab-v9";
 
 const FILES = [
   "/guitar-theory-lab/",
   "/guitar-theory-lab/index.html",
+  "/guitar-theory-lab/theme.css",
   "/guitar-theory-lab/manifest.webmanifest",
   "/guitar-theory-lab/icon.svg"
 ];
@@ -32,7 +33,6 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
