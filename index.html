@@ -282,58 +282,102 @@ const SCALES = {
   phrygianDom: [0, 1, 4, 5, 7, 8, 10]
 };
 
-const INTERVALS=[
-'Root','Minor 2nd','Major 2nd','Minor 3rd',
-'Major 3rd','Perfect 4th','Tritone','Perfect 5th',
-'Minor 6th','Major 6th','Minor 7th','Major 7th'
+
+const INTERVALS = [
+  'R', '♭2', '2', '♭3', '3', '4',
+  '♭5 / ♯4', '5', '♭6', '6', '♭7', '7'
 ];
 
-const $=id=>document.getElementById(id);
+// 7音スケールの各度数に対応する自然音の音程
+const MAJOR_DEGREES = [0, 2, 4, 5, 7, 9, 11];
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const NATURAL_PC = [0, 2, 4, 5, 7, 9, 11];
 
-function fillSelect(id){
-  $(id).innerHTML=NOTES.map((n,i)=>
-    `<option value="${i}">${n}</option>`
-  ).join('');
+function accidental(diff) {
+  const map = {
+    '-2': 'bb',
+    '-1': 'b',
+    '0': '',
+    '1': '#',
+    '2': '##'
+  };
+  return map[String(diff)] ?? '';
 }
 
-fillSelect('root');
-fillSelect('chordRoot');
+function normalizeDiff(diff) {
+  while (diff > 6) diff -= 12;
+  while (diff < -6) diff += 12;
+  return diff;
+}
 
-function renderBoard(){
-  const root=+$('root').value;
-  const scale=SCALES[$('scale').value];
-  const all=$('display').value==='all';
-  let html='';
+function spellScale(root, scale) {
+  const rootName = NOTES[root];
+  const rootLetter = rootName[0];
+  const rootLetterIndex = LETTERS.indexOf(rootLetter);
+  const rootNaturalPC = NATURAL_PC[rootLetterIndex];
+  const rootAcc = normalizeDiff(root - rootNaturalPC);
 
-  for(let s=5;s>=0;s--){
-    html+=`<div class="string">
-      <span class="stringname">${STRINGS[s]}</span>`;
+  // 7音スケールは音階の文字順に綴る
+  if (scale.length === 7) {
+    return scale.map((semitone, i) => {
+      const letterIndex = (rootLetterIndex + i) % 7;
+      const letter = LETTERS[letterIndex];
 
-    for(let f=0;f<=12;f++){
-      const note=(TUNING[s]+f)%12;
-      const interval=(note-root+12)%12;
-      const active=scale.includes(interval);
+      const expected = MAJOR_DEGREES[i];
+      const alteration = normalizeDiff(semitone - expected + rootAcc);
 
-      let dot='';
-      if(all || active){
-        const cls=interval===0?'root':'scale';
-        dot=`<span class="dot ${cls}">${NOTES[note]}</span>`;
-      }
-
-      html+=`<div class="fret">${dot}</div>`;
-    }
-    html+='</div>';
+      return {
+        note: letter + accidental(alteration),
+        degree:
+          accidental(normalizeDiff(semitone - expected)) +
+          (i + 1)
+      };
+    });
   }
 
-  $('board').innerHTML=html;
+  // ペンタトニック・対称スケール用の簡易表記
+  return scale.map(semitone => ({
+    note: NOTES[(root + semitone) % 12],
+    degree: INTERVALS[semitone]
+  }));
+}
 
-  $('scaleInfo').innerHTML=scale.map(i=>{
-    const note=NOTES[(root+i)%12];
-    return `<div class="card">
-      <strong>${note}</strong>
-      <span class="muted">${INTERVALS[i]}</span>
-    </div>`;
-  }).join('');
+function renderBoard() {
+  const root = +$('root').value;
+  const scale = SCALES[$('scale').value];
+  const all = $('display').value === 'all';
+  let html = '';
+
+  for (let s = 5; s >= 0; s--) {
+    html += `<div class="string">
+      <span class="stringname">${STRINGS[s]}</span>`;
+
+    for (let f = 0; f <= 12; f++) {
+      const note = (TUNING[s] + f) % 12;
+      const interval = (note - root + 12) % 12;
+      const active = scale.includes(interval);
+
+      let dot = '';
+      if (all || active) {
+        const cls = interval === 0 ? 'root' : 'scale';
+        dot = `<span class="dot ${cls}">${NOTES[note]}</span>`;
+      }
+
+      html += `<div class="fret">${dot}</div>`;
+    }
+    html += '</div>';
+  }
+
+  $('board').innerHTML = html;
+
+  const spelled = spellScale(root, scale);
+
+  $('scaleInfo').innerHTML = spelled.map(item => `
+    <div class="card">
+      <strong>${item.note}</strong>
+      <span class="muted">${item.degree}</span>
+    </div>
+  `).join('');
 }
 
 function analyzeChord(){
