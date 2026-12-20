@@ -81,6 +81,12 @@ label{font-size:12px;color:var(--muted);display:grid;gap:5px}
 .muted{color:var(--muted);font-size:12px}
 .result{line-height:1.8;white-space:pre-wrap}
 .hidden{display:none}
+
+.voicing-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.voicing-meta span{background:#202d3b;border:1px solid var(--line);padding:7px 10px;border-radius:8px;font-size:12px}
+.voicing-status{margin-top:10px;padding:10px;border-radius:8px;background:#202d3b;font-size:13px}
+.voicing-board .dot{width:30px;height:30px}
+
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 </style>
 </head>
@@ -183,6 +189,80 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
     <div class="muted">コード構成音のみ表示。ルート音は緑、それ以外は金色。</div>
   </div>
 
+
+  <div class="panel">
+    <h2>Triad Voicing Lab</h2>
+    <div class="controls">
+      <label>ルート
+        <select id="triadRoot"></select>
+      </label>
+      <label>トライアド
+        <select id="triadType">
+          <option value="major">Major</option>
+          <option value="minor">Minor</option>
+          <option value="dim">Diminished</option>
+          <option value="aug">Augmented</option>
+        </select>
+      </label>
+      <label>転回形
+        <select id="triadInversion">
+          <option value="0">基本形（Root position）</option>
+          <option value="1">第1転回形（1st inversion）</option>
+          <option value="2">第2転回形（2nd inversion）</option>
+        </select>
+      </label>
+      <label>弦セット
+        <select id="triadStrings">
+          <option value="0">6〜4弦</option>
+          <option value="1">5〜3弦</option>
+          <option value="2">4〜2弦</option>
+          <option value="3">3〜1弦</option>
+        </select>
+      </label>
+    </div>
+    <div id="triadNotes" class="cards" style="margin-top:12px"></div>
+    <div class="fretwrap"><div id="triadBoard" class="fretboard voicing-board"></div></div>
+    <div id="triadStatus" class="voicing-status"></div>
+    <div class="muted">選択した3本の隣接弦に、転回形どおりの音高順で配置できるフォームを表示します。フレット範囲は0〜12です。</div>
+  </div>
+
+  <div class="panel">
+    <h2>Drop 2 Voicing Lab</h2>
+    <div class="controls">
+      <label>ルート
+        <select id="dropRoot"></select>
+      </label>
+      <label>コード
+        <select id="dropType">
+          <option value="maj7">Maj7</option>
+          <option value="m7">Minor 7</option>
+          <option value="7">Dominant 7</option>
+          <option value="m7b5">Minor 7♭5</option>
+          <option value="dim7">Diminished 7</option>
+        </select>
+      </label>
+      <label>転回形
+        <select id="dropInversion">
+          <option value="0">基本形</option>
+          <option value="1">第1転回形</option>
+          <option value="2">第2転回形</option>
+          <option value="3">第3転回形</option>
+        </select>
+      </label>
+      <label>弦セット
+        <select id="dropStrings">
+          <option value="0">6〜3弦</option>
+          <option value="1">5〜2弦</option>
+          <option value="2">4〜1弦</option>
+        </select>
+      </label>
+    </div>
+    <div id="dropNotes" class="cards" style="margin-top:12px"></div>
+    <div class="fretwrap"><div id="dropBoard" class="fretboard voicing-board"></div></div>
+    <div id="dropStatus" class="voicing-status"></div>
+    <div class="muted">4声のクローズ配置から第2声（上から2番目）を1オクターブ下げたDrop 2配置です。選択した4本の隣接弦で、0〜12フレット内のフォームを探索します。</div>
+  </div>
+
   <div class="panel">
     <h2>コード進行チェック</h2>
     <label>コード進行（スペース区切り）
@@ -235,6 +315,14 @@ const $ = id => document.getElementById(id);
 
 // ルート音の選択肢を設定
 ['root', 'chordRoot'].forEach(id => {
+  const select = $(id);
+  select.innerHTML = NOTES.map((note, i) =>
+    `<option value="${i}">${note}</option>`
+  ).join('');
+  select.value = '0';
+});
+
+['triadRoot', 'dropRoot'].forEach(id => {
   const select = $(id);
   select.innerHTML = NOTES.map((note, i) =>
     `<option value="${i}">${note}</option>`
@@ -428,6 +516,166 @@ function renderChordMap() {
   $('chordBoard').innerHTML = html;
 }
 
+
+const TRIAD_DATA = {
+  major: { intervals:[0,4,7], degrees:['1','3','5'] },
+  minor: { intervals:[0,3,7], degrees:['1','♭3','5'] },
+  dim: { intervals:[0,3,6], degrees:['1','♭3','♭5'] },
+  aug: { intervals:[0,4,8], degrees:['1','3','♯5'] }
+};
+
+const SEVENTH_DATA = {
+  maj7: { intervals:[0,4,7,11], degrees:['1','3','5','7'] },
+  m7: { intervals:[0,3,7,10], degrees:['1','♭3','5','♭7'] },
+  7: { intervals:[0,4,7,10], degrees:['1','3','5','♭7'] },
+  m7b5: { intervals:[0,3,6,10], degrees:['1','♭3','♭5','♭7'] },
+  dim7: { intervals:[0,3,6,9], degrees:['1','♭3','♭5','♭♭7'] }
+};
+
+// 指定した弦セットに、指定音程差どおりの昇順ボイシングを探索する。
+// MIDI音高の差まで一致させるため、単なる音名の一致ではない。
+function findVoicing(root, relativePitches, firstStringIndex, stringCount) {
+  const choices = [];
+  for (let voice = 0; voice < stringCount; voice++) {
+    const stringIndex = firstStringIndex + voice;
+    const targetPc = (root + relativePitches[voice]) % 12;
+    const frets = [];
+    for (let fret = 0; fret <= 12; fret++) {
+      const midi = TUNING[stringIndex] + fret;
+      if (midi % 12 === targetPc) frets.push({fret, midi});
+    }
+    choices.push(frets);
+  }
+
+  let best = null;
+  function search(voice, picked) {
+    if (voice === stringCount) {
+      const base = picked[0].midi;
+      const valid = picked.every((item, i) =>
+        item.midi - base === relativePitches[i] - relativePitches[0]
+      );
+      if (!valid) return;
+      const frets = picked.map(item => item.fret);
+      const span = Math.max(...frets) - Math.min(...frets);
+      const score = span * 100 + frets.reduce((sum, f) => sum + f, 0);
+      if (!best || score < best.score) best = {picked, score, span};
+      return;
+    }
+    for (const choice of choices[voice]) {
+      if (voice > 0 && choice.midi <= picked[voice - 1].midi) continue;
+      search(voice + 1, [...picked, choice]);
+    }
+  }
+  search(0, []);
+  return best;
+}
+
+function renderVoicingBoard(targetId, firstStringIndex, voicing, labels, root) {
+  let html = '';
+  for (let s = 5; s >= 0; s--) {
+    html += `<div class="string"><span class="stringname">${STRINGS[s]}</span>`;
+    for (let f = 0; f <= 12; f++) {
+      const chosen = voicing && voicing.picked.find(item =>
+        item.stringIndex === s && item.fret === f
+      );
+      let dot = '';
+      if (chosen) {
+        const voiceIndex = chosen.voiceIndex;
+        const note = chosen.midi % 12;
+        const cls = note === root ? 'root' : 'scale';
+        dot = `<span class="dot ${cls}">${NOTES[note]}<small>${labels[voiceIndex]}</small></span>`;
+      }
+      html += `<div class="fret">${dot}</div>`;
+    }
+    html += '</div>';
+  }
+  $(targetId).innerHTML = html;
+}
+
+function renderTriad() {
+  const root = Number($('triadRoot').value);
+  const type = $('triadType').value;
+  const inversion = Number($('triadInversion').value);
+  const setIndex = Number($('triadStrings').value);
+  const data = TRIAD_DATA[type];
+
+  const ordered = data.intervals.map((interval, i) => ({
+    interval, degree:data.degrees[i]
+  }));
+  const rotated = [...ordered.slice(inversion), ...ordered.slice(0, inversion)];
+  const relative = rotated.map((item, i) => item.interval + (i >= rotated.length - inversion && inversion > 0 ? 12 : 0));
+  // 転回形の音域を上方向に整え、各弦で音高順を固定
+  const base = rotated.map((item, i) => ({
+    interval: item.interval,
+    degree: item.degree,
+    pitch: item.interval + (i >= rotated.length - inversion && inversion > 0 ? 12 : 0)
+  }));
+  const offsets = base.map(item => item.pitch);
+  const found = findVoicing(root, offsets, setIndex, 3);
+
+  $('triadNotes').innerHTML = base.map(item => `
+    <div class="card">
+      <strong>${NOTES[(root + item.interval) % 12]}</strong>
+      <span class="muted">${item.degree}</span>
+    </div>
+  `).join('');
+
+  if (!found) {
+    $('triadBoard').innerHTML = '';
+    $('triadStatus').textContent = 'この弦セットでは、0〜12フレット内に指定転回形の完全な配置が見つかりません。別の弦セットか転回形を選んでください。';
+    return;
+  }
+  found.picked = found.picked.map((item, i) => ({
+    ...item, stringIndex:setIndex+i, voiceIndex:i
+  }));
+  renderVoicingBoard('triadBoard', setIndex, found, base.map(x=>x.degree), root);
+  const stringNames = found.picked.map(item => `${6-item.stringIndex}弦 ${item.fret}F`);
+  $('triadStatus').textContent =
+    `成立する配置：${stringNames.join(' → ')} ／ フレット幅 ${found.span}`;
+}
+
+function renderDrop2() {
+  const root = Number($('dropRoot').value);
+  const type = $('dropType').value;
+  const inversion = Number($('dropInversion').value);
+  const setIndex = Number($('dropStrings').value);
+  const data = SEVENTH_DATA[type];
+
+  const close = [...data.intervals.slice(inversion), ...data.intervals.slice(0, inversion)]
+    .map((interval, i, arr) => interval + (i >= arr.length - inversion && inversion > 0 ? 12 : 0));
+  // クローズ配置の上から2番目（配列の下から3番目）を1オクターブ下げる
+  const dropped = [...close];
+  dropped[2] -= 12;
+  const sorted = dropped.sort((a,b)=>a-b);
+
+  // 各音程が元のコード構成音のどの度数に当たるかを保持
+  const labels = sorted.map(pitch => {
+    const pc = ((pitch % 12) + 12) % 12;
+    const originalIndex = data.intervals.indexOf(pc);
+    return data.degrees[originalIndex];
+  });
+  const found = findVoicing(root, sorted, setIndex, 4);
+
+  $('dropNotes').innerHTML = sorted.map((pitch, i) => {
+    const pc = (root + pitch) % 12;
+    return `<div class="card"><strong>${NOTES[pc]}</strong><span class="muted">${labels[i]}</span></div>`;
+  }).join('');
+
+  if (!found) {
+    $('dropBoard').innerHTML = '';
+    $('dropStatus').textContent = 'この弦セットでは、0〜12フレット内に指定Drop 2配置が見つかりません。別の弦セットか転回形を選んでください。';
+    return;
+  }
+  found.picked = found.picked.map((item, i) => ({
+    ...item, stringIndex:setIndex+i, voiceIndex:i
+  }));
+  renderVoicingBoard('dropBoard', setIndex, found, labels, root);
+  const stringNames = found.picked.map(item => `${6-item.stringIndex}弦 ${item.fret}F`);
+  $('dropStatus').textContent =
+    `Drop 2配置：${stringNames.join(' → ')} ／ フレット幅 ${found.span}`;
+}
+
+
 function progressionAnalysis() {
   const input = $('progression').value.trim();
   if (!input) {
@@ -480,6 +728,13 @@ $('bothNotes').onclick = () => {
 $('analyze').onclick = analyzeChord;
 $('progressionBtn').onclick = progressionAnalysis;
 
+['triadRoot','triadType','triadInversion','triadStrings'].forEach(id => {
+  $(id).addEventListener('change', renderTriad);
+});
+['dropRoot','dropType','dropInversion','dropStrings'].forEach(id => {
+  $(id).addEventListener('change', renderDrop2);
+});
+
 ['root','scale','display'].forEach(id => {
   $(id).addEventListener('change', renderBoard);
 });
@@ -502,6 +757,8 @@ document.querySelectorAll('[data-page]').forEach(button => {
 // 初期表示
 renderBoard();
 renderChordMap();
+renderTriad();
+renderDrop2();
 </script>
 
 <script>
