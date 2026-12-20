@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<title>GUITAR THEORY LAB</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b1119;
+  --panel:#17212d;
+  --line:#304052;
+  --text:#edf4fa;
+  --muted:#9aabba;
+  --accent:#55d6be;
+  --gold:#ffc96b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,sans-serif;font-size:15px
+}
+header{
+  padding:18px;background:#111a25;
+  border-bottom:1px solid var(--line)
+}
+header h1{font-size:19px;margin:0;letter-spacing:1px}
+header p{font-size:11px;color:var(--muted);margin:5px 0 0}
+nav{display:flex;gap:7px;padding:12px;overflow:auto}
+button,select,input{
+  padding:10px 12px;border-radius:9px;
+  border:1px solid var(--line);
+  background:#202d3b;color:var(--text);
+  font:inherit
+}
+button.active,.primary{
+  background:var(--accent);color:#071712;
+  font-weight:bold;border-color:var(--accent)
+}
+main{max-width:900px;margin:auto;padding:12px}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:15px;margin-bottom:13px
+}
+h2{font-size:17px;margin:0 0 13px}
+.controls{display:flex;gap:9px;flex-wrap:wrap}
+label{font-size:12px;color:var(--muted);display:grid;gap:5px}
+.fretwrap{overflow-x:auto;margin-top:25px}
+.fretboard{min-width:600px}
+.string{
+  display:grid;grid-template-columns:40px repeat(13,1fr);
+  height:43px;align-items:center
+}
+.stringname{color:var(--muted);font-weight:bold}
+.fret{
+  height:100%;border-left:1px solid #526477;
+  display:grid;place-items:center;position:relative
+}
+.fret:after{
+  content:"";position:absolute;left:0;right:0;
+  top:50%;height:1px;background:#66798b
+}
+.dot{
+  position:relative;z-index:1;width:28px;height:28px;
+  border-radius:50%;display:grid;place-items:center;
+  font-size:10px;font-weight:bold;background:#34475a
+}
+.root{background:var(--accent);color:#071712}
+.scale{background:var(--gold);color:#211706}
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:8px
+}
+.card{
+  padding:11px;background:#202d3b;border-radius:9px;
+  border:1px solid var(--line)
+}
+.card strong{display:block;font-size:18px}
+.muted{color:var(--muted);font-size:12px}
+.result{line-height:1.8;white-space:pre-wrap}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>GUITAR THEORY LAB</h1>
+<p>GUITAR THEORY · FRETBOARD · HARMONY · EAR TRAINING</p>
+</header>
+
+<nav>
+<button class="active" data-page="fret">指板</button>
+<button data-page="harmony">ハーモニー</button>
+<button data-page="ear">聴音</button>
+</nav>
+
+<main>
+
+<section id="fret" class="page">
+<div class="panel">
+<h2>Fretboard Explorer</h2>
+<div class="controls">
+<label>ルート
+<select id="root"></select>
+</label>
+<label>スケール
+<select id="scale">
+<option value="major">Major</option>
+<option value="minor">Natural Minor</option>
+<option value="pent">Minor Pentatonic</option>
+<option value="majorpent">Major Pentatonic</option>
+<option value="dorian">Dorian</option>
+<option value="mix">Mixolydian</option>
+</select>
+</label>
+<label>表示
+<select id="display">
+<option value="scale">スケール構成音</option>
+<option value="all">全音名</option>
+</select>
+</label>
+</div>
+<div class="fretwrap"><div id="board" class="fretboard"></div></div>
+<div class="muted">Standard tuning: E A D G B E / 0〜12フレット</div>
+</div>
+<div class="panel">
+<h2>構成音・インターバル</h2>
+<div id="scaleInfo" class="cards"></div>
+</div>
+</section>
+
+<section id="harmony" class="page hidden">
+<div class="panel">
+<h2>Chord Scale Analyzer</h2>
+<div class="controls">
+<label>ルート
+<select id="chordRoot"></select>
+</label>
+<label>コード
+<select id="chordType">
+<option value="maj7">Maj7</option>
+<option value="m7">Minor 7</option>
+<option value="7">Dominant 7</option>
+<option value="m7b5">Minor 7♭5</option>
+<option value="dim7">Diminished 7</option>
+</select>
+</label>
+</div>
+<button class="primary" id="analyze" style="margin-top:12px">
+分析する
+</button>
+<div id="analysis" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>C Major Diatonic Harmony</h2>
+<div id="diatonic" class="cards"></div>
+</div>
+
+<div class="panel">
+<h2>コード進行チェック</h2>
+<label>コード進行（スペース区切り）
+<input id="progression" value="Dm7 G7 Cmaj7" style="width:100%">
+</label>
+<button class="primary" id="progressionBtn" style="margin-top:10px">
+解析する
+</button>
+<div id="progressionResult" class="result"></div>
+</div>
+</section>
+
+<section id="ear" class="page hidden">
+<div class="panel">
+<h2>音程トレーニング</h2>
+<p class="muted">基準音C4と比較音を聴き分けます。</p>
+<div class="controls">
+<button id="baseNote">C4を鳴らす</button>
+<button id="compareNote">比較音を鳴らす</button>
+<button class="primary" id="bothNotes">連続再生</button>
+</div>
+<label style="margin-top:14px">音程
+<select id="interval">
+<option value="1">短2度</option>
+<option value="2">長2度</option>
+<option value="3">短3度</option>
+<option value="4" selected>長3度</option>
+<option value="5">完全4度</option>
+<option value="6">トライトーン</option>
+<option value="7">完全5度</option>
+<option value="8">短6度</option>
+<option value="9">長6度</option>
+<option value="10">短7度</option>
+<option value="11">長7度</option>
+<option value="12">オクターブ</option>
+</select>
+</label>
+<p class="muted">音色は合成音です。実際のギター録音音源ではありません。</p>
+</div>
+</section>
+
+<footer>GUITAR THEORY LAB · INITIAL BUILD</footer>
+</main>
+
+<script>
+const NOTES=[
+'C','C#','D','D#','E','F',
+'F#','G','G#','A','A#','B'
+];
+
+const TUNING=[40,45,50,55,59,64];
+const STRINGS=['E','A','D','G','B','E'];
+
+const SCALES={
+major:[0,2,4,5,7,9,11],
+minor:[0,2,3,5,7,8,10],
+pent:[0,3,5,7,10],
+majorpent:[0,2,4,7,9],
+dorian:[0,2,3,5,7,9,10],
+mix:[0,2,4,5,7,9,10]
+};
+
+const INTERVALS=[
+'Root','Minor 2nd','Major 2nd','Minor 3rd',
+'Major 3rd','Perfect 4th','Tritone','Perfect 5th',
+'Minor 6th','Major 6th','Minor 7th','Major 7th'
+];
+
+const $=id=>document.getElementById(id);
+
+function fillSelect(id){
+  $(id).innerHTML=NOTES.map((n,i)=>
+    `<option value="${i}">${n}</option>`
+  ).join('');
+}
+
+fillSelect('root');
+fillSelect('chordRoot');
+
+function renderBoard(){
+  const root=+$('root').value;
+  const scale=SCALES[$('scale').value];
+  const all=$('display').value==='all';
+  let html='';
+
+  for(let s=5;s>=0;s--){
+    html+=`<div class="string">
+      <span class="stringname">${STRINGS[s]}</span>`;
+
+    for(let f=0;f<=12;f++){
+      const note=(TUNING[s]+f)%12;
+      const interval=(note-root+12)%12;
+      const active=scale.includes(interval);
+
+      let dot='';
+      if(all || active){
+        const cls=interval===0?'root':'scale';
+        dot=`<span class="dot ${cls}">${NOTES[note]}</span>`;
+      }
+
+      html+=`<div class="fret">${dot}</div>`;
+    }
+    html+='</div>';
+  }
+
+  $('board').innerHTML=html;
+
+  $('scaleInfo').innerHTML=scale.map(i=>{
+    const note=NOTES[(root+i)%12];
+    return `<div class="card">
+      <strong>${note}</strong>
+      <span class="muted">${INTERVALS[i]}</span>
+    </div>`;
+  }).join('');
+}
+
+function analyzeChord(){
+  const root=+$('chordRoot').value;
+  const type=$('chordType').value;
+
+  const chordIntervals={
+    maj7:[0,4,7,11],
+    m7:[0,3,7,10],
+    7:[0,4,7,10],
+    m7b5:[0,3,6,10],
+    dim7:[0,3,6,9]
+  };
+
+  const scales={
+    maj7:['Ionian','Lydian'],
+    m7:['Dorian','Aeolian','Phrygian'],
+    7:['Mixolydian','Lydian Dominant','Altered','Half-Whole Diminished'],
+    m7b5:['Locrian','Locrian Natural 2'],
+    dim7:['Whole-Half Diminished']
+  };
+
+  const tones=chordIntervals[type].map(
+    i=>NOTES[(root+i)%12]
+  );
+
+  $('analysis').innerHTML=
+    `<h3>${NOTES[root]}${type}</h3>
+    <p>Chord tones: ${tones.join(' · ')}</p>
+    <p>Scale candidates:</p>
+    <ul>${scales[type].map(s=>`<li>${s}</li>`).join('')}</ul>
+    <p class="muted">候補はコード単体からの基本的な提案です。
+    実際の選択には前後のコード、メロディ、機能和声を考慮します。</p>`;
+}
+
+function renderDiatonic(){
+  const chords=[
+    ['Cmaj7','I'],['Dm7','ii'],['Em7','iii'],
+    ['Fmaj7','IV'],['G7','V'],['Am7','vi'],
+    ['Bm7♭5','viiø']
+  ];
+
+  $('diatonic').innerHTML=chords.map(c=>
+    `<div class="card"><strong>${c[0]}</strong>
+    <span class="muted">${c[1]}</span></div>`
+  ).join('');
+}
+
+function progressionAnalysis(){
+  const input=$('progression').value.trim();
+  if(!input){
+    $('progressionResult').textContent='コードを入力してください。';
+    return;
+  }
+
+  const chords=input.split(/\s+/);
+  let output='入力されたコード：\n';
+
+  chords.forEach((chord,i)=>{
+    output+=`${i+1}. ${chord}\n`;
+  });
+
+  output+='\n基本的な進行の確認です。';
+  output+='\n高度な転調・代理コード判定は今後追加します。';
+
+  $('progressionResult').textContent=output;
+}
+
+let audioContext;
+
+function playTone(midi){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio){
+    alert('このブラウザでは音声再生に対応していません。');
+    return;
+  }
+
+  audioContext=audioContext||new Audio();
+  if(audioContext.state==='suspended') audioContext.resume();
+
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  osc.type='triangle';
+  osc.frequency.value=440*Math.pow(2,(midi-69)/12);
+
+  gain.gain.setValueAtTime(.001,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.15,audioContext.currentTime+.03);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.75);
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+
+  osc.start();
+  osc.stop(audioContext.currentTime+.8);
+}
+
+$('baseNote').onclick=()=>playTone(60);
+
+$('compareNote').onclick=()=>
+  playTone(60+ +$('interval').value);
+
+$('bothNotes').onclick=()=>{
+  playTone(60);
+  setTimeout(()=>playTone(60+ +$('interval').value),950);
+};
+
+$('analyze').onclick=analyzeChord;
+$('progressionBtn').onclick=progressionAnalysis;
+
+['root','scale','display'].forEach(id=>{
+  $(id).addEventListener('change',renderBoard);
+});
+
+document.querySelectorAll('[data-page]').forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll('[data-page]').forEach(b=>
+      b.classList.toggle('active',b===button)
+    );
+
+    document.querySelectorAll('.page').forEach(page=>
+      page.classList.toggle('hidden',page.id!==button.dataset.page)
+    );
+  };
+});
+
+renderBoard();
+renderDiatonic();
+</script>
+</body>
+</html>
