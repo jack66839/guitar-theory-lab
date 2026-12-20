@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10151d">
 <title>GUITAR THEORY LAB</title>
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root {
   color-scheme: dark;
@@ -21,7 +22,15 @@
 body{
   margin:0;background:var(--bg);color:var(--text);
   font-family:system-ui,sans-serif;font-size:15px
+}<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(error => {
+      console.error("Service worker registration failed:", error);
+    });
+  });
 }
+</script>
 header{
   padding:18px;background:#111a25;
   border-bottom:1px solid var(--line)
