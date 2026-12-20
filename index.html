@@ -426,8 +426,20 @@ function analyzeChord(){
     実際の選択には前後のコード、メロディ、機能和声を考慮します。</p>`;
   renderChordMap();}
 
+
 function renderDiatonic(){
-  
+  const chords=[
+    ['Cmaj7','I'],['Dm7','ii'],['Em7','iii'],
+    ['Fmaj7','IV'],['G7','V'],['Am7','vi'],
+    ['Bm7♭5','viiø']
+  ];
+
+  $('diatonic').innerHTML=chords.map(c=>
+    `<div class="card"><strong>${c[0]}</strong>
+    <span class="muted">${c[1]}</span></div>`
+  ).join('');
+}
+
 function renderChordMap() {
   const root = +$('chordRoot').value;
   const type = $('chordType').value;
@@ -486,17 +498,6 @@ function renderChordMap() {
   $('chordBoard').innerHTML = html;
 }
 
-  const chords=[
-    ['Cmaj7','I'],['Dm7','ii'],['Em7','iii'],
-    ['Fmaj7','IV'],['G7','V'],['Am7','vi'],
-    ['Bm7♭5','viiø']
-  ];
-
-  $('diatonic').innerHTML=chords.map(c=>
-    `<div class="card"><strong>${c[0]}</strong>
-    <span class="muted">${c[1]}</span></div>`
-  ).join('');
-}
 
 function progressionAnalysis(){
   const input=$('progression').value.trim();
