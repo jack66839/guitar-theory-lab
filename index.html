@@ -116,13 +116,38 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <select id="root"></select>
 </label>
 <label>スケール
+
 <select id="scale">
-<option value="major">Major</option>
-<option value="minor">Natural Minor</option>
-<option value="pent">Minor Pentatonic</option>
-<option value="majorpent">Major Pentatonic</option>
-<option value="dorian">Dorian</option>
-<option value="mix">Mixolydian</option>
+  <optgroup label="メジャー系・7モード">
+    <option value="major">Ionian / Major</option>
+    <option value="dorian">Dorian</option>
+    <option value="phrygian">Phrygian</option>
+    <option value="lydian">Lydian</option>
+    <option value="mix">Mixolydian</option>
+    <option value="aeolian">Aeolian / Natural Minor</option>
+    <option value="locrian">Locrian</option>
+  </optgroup>
+  <optgroup label="マイナー系">
+    <option value="harmonicMinor">Harmonic Minor</option>
+    <option value="melodicMinor">Melodic Minor</option>
+    <option value="dorianB2">Dorian b2</option>
+    <option value="lydianAug">Lydian Augmented</option>
+    <option value="lydianDom">Lydian Dominant</option>
+    <option value="mixB6">Mixolydian b6</option>
+    <option value="locrianNat2">Locrian Natural 2</option>
+    <option value="altered">Altered / Super Locrian</option>
+    <option value="phrygianDom">Phrygian Dominant</option>
+  </optgroup>
+  <optgroup label="ペンタトニック・ブルース">
+    <option value="pent">Minor Pentatonic</option>
+    <option value="majorpent">Major Pentatonic</option>
+    <option value="blues">Minor Blues</option>
+  </optgroup>
+  <optgroup label="対称スケール">
+    <option value="wholeTone">Whole Tone</option>
+    <option value="halfWhole">Half-Whole Diminished</option>
+    <option value="wholeHalf">Whole-Half Diminished</option>
+  </optgroup>
 </select>
 </label>
 <label>表示
@@ -221,9 +246,6 @@ const NOTES=[
 
 const TUNING=[40,45,50,55,59,64];
 const STRINGS=['E','A','D','G','B','E'];
-
-const SCALES={
-
 const SCALES = {
   // Major scale modes
   major:       [0, 2, 4, 5, 7, 9, 11],
