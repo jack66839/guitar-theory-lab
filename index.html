@@ -310,6 +310,7 @@ function normalizeDiff(diff) {
   return diff;
 }
 
+
 function spellScale(root, scale) {
   const rootName = NOTES[root];
   const rootLetter = rootName[0];
@@ -317,14 +318,17 @@ function spellScale(root, scale) {
   const rootNaturalPC = NATURAL_PC[rootLetterIndex];
   const rootAcc = normalizeDiff(root - rootNaturalPC);
 
-  // 7音スケールは音階の文字順に綴る
   if (scale.length === 7) {
     return scale.map((semitone, i) => {
       const letterIndex = (rootLetterIndex + i) % 7;
       const letter = LETTERS[letterIndex];
 
       const expected = MAJOR_DEGREES[i];
-      const alteration = normalizeDiff(semitone - expected + rootAcc);
+
+      // ルートの臨時記号を加算しない
+      const alteration = normalizeDiff(
+        root + semitone - NATURAL_PC[letterIndex]
+      );
 
       return {
         note: letter + accidental(alteration),
@@ -334,6 +338,13 @@ function spellScale(root, scale) {
       };
     });
   }
+
+  return scale.map(semitone => ({
+    note: NOTES[(root + semitone) % 12],
+    degree: INTERVALS[semitone]
+  }));
+}
+
 
   // ペンタトニック・対称スケール用の簡易表記
   return scale.map(semitone => ({
