@@ -28,7 +28,7 @@ function drawBoard(el,dots,{maxFret=12,onTap=null}={}){
  if(onTap)el.querySelector('svg').onclick=e=>{const t=e.target.closest('.hit');if(t)onTap(+t.dataset.s,+t.dataset.f);};
 }
 function toneDots(root,iv,labels,maxFret=12){
- const dots=[];for(let s=0;s<6;s++)for(let f=0;f<=maxFret;f++){const i=iv.indexOf(mod(TUNING[s]+f-root));if(i>=0)dots.push({s,f,text:labels[i],kind:i===0&&iv[0]===0?'root':'tone'});}return dots;
+ const dots=[];for(let s=0;s<6;s++)for(let f=0;f<=maxFret;f++){const i=iv.map(mod).indexOf(mod(TUNING[s]+f-root));if(i>=0)dots.push({s,f,text:labels[i],kind:i===0&&iv[0]===0?'root':'tone'});}return dots;
 }
 function chips(el,items,selected,onChange,{single=false}={}){
  const render=()=>{el.innerHTML=items.map(([v,t])=>`<button data-v="${v}" class="${selected.has(String(v))?'on':''}">${t}</button>`).join('');};
@@ -41,7 +41,7 @@ function seg(el,onChange){el.onclick=e=>{const b=e.target.closest('button');if(!
 const toneCards=(notes,degs)=>notes.map((n,i)=>`<span><b>${n}</b><i>${degs[i]}</i></span>`).join('');
 
 /* Small diagram showing only the frets around one voicing. */
-function miniBoard(dots){
+function miniBoard(dots,mutes=[]){
  const frets=dots.map(d=>d.f),max=Math.max(...frets),min=Math.min(...frets);
  const from=max<=4?0:min,rows=Math.max(4,max-(from||1)+1),v=view.vertical;
  const sp=24,cell=30,open=22;
@@ -58,5 +58,6 @@ function miniBoard(dots){
  const first=from||1,[tx,ty]=v?[side+8,along(first)+4]:[flip(along(first),len),side+12];
  h+=`<text x="${tx}" y="${ty}">${first}F</text>`;
  for(const d of dots){const [x,y]=xy(along(d.f),across(d.s));h+=`<g class="dot ${d.kind}"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}">${d.text}</text></g>`;}
+ for(const s of mutes){const [x,y]=xy(along(0),across(s));h+=`<text x="${x}" y="${y+4}">×</text>`;}
  return `<svg viewBox="0 0 ${W} ${H}">${h}</svg>`;
 }

@@ -28,8 +28,8 @@
 <section id="chords" class="page hidden">
   <div class="seg tabs" id="chordTabs"><button data-v="tones" class="on">コード</button><button data-v="triad">トライアド</button><button data-v="drop2">Drop 2</button><button data-v="prog">進行</button></div>
   <div class="panel" data-tab="tones">
-    <div class="row"><label>ルート<select id="chordRoot"></select></label><label class="grow">コード<select id="chordType"></select></label></div>
-    <div id="chordInfo" class="tones"></div><p id="chordScales" class="muted"></p><div id="chordBoard"></div>
+    <label>コード<select id="chordType"></select></label><div class="row"><label class="grow">ルート<select id="chordRoot"></select></label><label class="grow">ベース（オンコード）<select id="chordBass"></select></label></div>
+    <div id="chordInfo" class="tones"></div><p id="chordScales" class="muted"></p><div id="chordShapes"></div><h3>構成音の位置</h3><div id="chordBoard"></div>
   </div>
   <div class="panel hidden" data-tab="triad">
     <div class="row"><label>ルート<select id="triadRoot"></select></label><label class="grow">種類<select id="triadType"></select></label><label>弦<select id="triadStrings"><option value="0">6〜4</option><option value="1">5〜3</option><option value="2">4〜2</option><option value="3">3〜1</option></select></label></div>
@@ -41,7 +41,7 @@
   </div>
   <div class="panel hidden" data-tab="prog">
     <label>コード進行（スペース区切り）<input id="progression" value="Dm7 G7 Cmaj7" autocapitalize="off" autocomplete="off"></label>
-    <div id="progChips" class="chips"></div><div id="progInfo" class="tones"></div><p id="progScales" class="muted"></p><div id="progBoard"></div>
+    <div id="progChips" class="chips"></div><div id="progInfo" class="tones"></div><p id="progScales" class="muted"></p><div id="progShapes"></div><div id="progBoard"></div>
   </div>
 </section>
 

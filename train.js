@@ -10,7 +10,7 @@ $('song').innerHTML=SONGS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).jo
 for(const id of ['minutes','maxFret','input','song','custom','trRoot','trScale','direction','startFrom','fixedRoot'])if(cfg[id]!==undefined)$(id).value=cfg[id];
 for(const id of ['randomRoot','transpose','playRoot'])if(cfg[id]!==undefined)$(id).checked=cfg[id];
 chips($('ivPick'),INTERVALS.map((t,i)=>[i,t]).slice(1),ivSet,saveCfg);
-chips($('degPick'),[[0,'ルート'],[1,'3度'],[2,'5度'],[3,'6・7度']],degSet,saveCfg);
+chips($('degPick'),[[0,'ルート'],[1,'3度'],[2,'5度'],[3,'6・7度'],[4,'テンション']],degSet,saveCfg);
 chips($('strPick'),[[0,'6弦'],[1,'5弦'],[2,'4弦'],[3,'3弦'],[4,'2弦'],[5,'1弦']],strSet,saveCfg);
 function showOpts(){
  for(const k of ['interval','changes','scale'])$('opt-'+k).classList.toggle('hidden',cfg.mode!==k);
@@ -30,10 +30,12 @@ function makeQueue(){
  if(cfg.mode==='interval'){const root=$('randomRoot').checked?Math.floor(Math.random()*12):+$('fixedRoot').value;const iv=+rand([...ivSet]);
   return[{title:INTERVALS[iv],sub:`ルート ${NOTES[root]}`,target:mod(root+iv),root,chord:[0],degree:INTERVALS[iv]}];}
  if(cfg.mode==='changes'){
+  const name=(c,shift)=>NOTES[mod(c.root+shift)]+c.suffix+(c.bass===null?'':'/'+NOTES[mod(c.bass+shift)]);
   const q=[],shift=$('transpose').checked&&ses.loops?Math.floor(Math.random()*12):0;
-  ses.chords.forEach((c,i)=>{const root=mod(c.root+shift),label=NOTES[root]+c.label.slice(NOTES[c.root].length);
-   const nx=ses.chords[(i+1)%ses.chords.length],next=NOTES[mod(nx.root+shift)]+nx.label.slice(NOTES[nx.root].length);
-   [...degSet].map(Number).sort().filter(d=>d<c.iv.length||d===0).forEach(d=>q.push({title:label,sub:`${c.deg[d]} を弾く　次：${next}`,target:mod(root+c.iv[d]),root,chord:c.iv,degree:c.deg[d]}));});
+  ses.chords.forEach((c,i)=>{const root=mod(c.root+shift),label=name(c,shift),next=name(ses.chords[(i+1)%ses.chords.length],shift);
+   const bass=c.bass===null?null:mod(c.bass+shift);
+   /* 4 = every tension above the 7th */
+   [...degSet].map(Number).sort().flatMap(d=>d===4?c.iv.map((_,k)=>k).slice(4):d<c.iv.length?[d]:[]).forEach(d=>q.push({title:label,sub:`${c.deg[d]} を弾く　次：${next}`,target:mod(root+c.iv[d]),root,bass,chord:c.iv,degree:c.deg[d]}));});
   ses.loops++;return q;}
  const root=+$('trRoot').value,steps=SCALES[$('trScale').value][1],sp=spellScale(root,steps),n=steps.length;
  const start=Math.min(+$('startFrom').value,n-1);
@@ -45,7 +47,7 @@ function reachable(pc){for(const s of strSet)for(let f=0;f<=+$('maxFret').value;
 function nextQuestion(){
  if(!ses)return;
  if(!ses.queue.length)ses.queue=makeQueue();
- if(!ses.queue.length){$('feedback').textContent='この設定では出題できません。';return;}
+ if(!ses.queue.length){ses.q=null;$('feedback').textContent='この設定では出題できません。';return;}
  ses.q=ses.queue.shift();
  /* redraw random questions that cannot be played on the chosen strings */
  if((cfg.mode==='note'||cfg.mode==='interval')&&!reachable(ses.q.target)&&(ses.tries=(ses.tries||0)+1)<60)return nextQuestion();
@@ -55,7 +57,7 @@ function nextQuestion(){
  drawPlay();sound();
  if($('input').value==='voice')later(()=>reveal(false),3000);
 }
-function sound(){if($('playRoot').checked&&ses)playChord(ses.q.root,cfg.mode==='changes'?ses.q.chord:[0]);}
+function sound(){if($('playRoot').checked&&ses)playChord(ses.q.root,cfg.mode==='changes'?ses.q.chord:[0],ses.q.bass??null);}
 function later(fn,ms){clearTimeout(ses.timeout);ses.timeout=setTimeout(fn,ms);}
 function drawPlay(){
  if(!ses||!ses.q)return;
@@ -84,7 +86,7 @@ function updateScore(){$('score').textContent=cfg.input==='voice'?`${ses.total}�
 async function startSession(){
  saveCfg();
  let chords=[];
- if(cfg.mode==='changes'){const text=SONGS[+$('song').value][1]||$('custom').value;const words=text.trim().split(/\s+/);chords=words.map(parseChord);
+ if(cfg.mode==='changes'){const text=SONGS[+$('song').value][1]||$('custom').value;const words=splitChords(text);chords=words.map(parseChord);
   if(!chords.length||chords.some(c=>!c)){$('last').textContent='進行の表記を確認してください（例：Am7 D7 Gmaj7）';return;}}
  ac();
  const mine=ses={queue:[],chords,loops:0,ok:0,miss:0,total:0,prev:-1,end:+$('minutes').value?Date.now()+$('minutes').value*60000:0,begin:Date.now()};

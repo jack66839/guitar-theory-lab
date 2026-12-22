@@ -8,7 +8,7 @@ function tone(midi,delay=0,dur=0.8,vol=0.18){
  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);
  quietUntil=Math.max(quietUntil,performance.now()+(delay+dur+.15)*1000);
 }
-function playChord(root,iv){iv.forEach((x,i)=>tone(48+root+x,i*0.03,1.1,0.1));}
+function playChord(root,iv,bass=null){if(bass!==null)tone(36+bass,0,1.3,0.16);iv.forEach((x,i)=>tone(48+root+x,i*0.03,1.1,0.1));}
 
 /* Autocorrelation pitch detection (YIN style). Returns frequency in Hz or 0. */
 function detectPitch(buf,rate){
