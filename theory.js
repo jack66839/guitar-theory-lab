@@ -29,10 +29,18 @@ const INTERVALS=['1','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7']
 const LETTERS=['C','D','E','F','G','A','B'], NATURAL_PC=[0,2,4,5,7,9,11];
 const normDiff=x=>{while(x>6)x-=12;while(x<-6)x+=12;return x;};
 const acc=x=>({'-2':'bb','-1':'b','0':'','1':'#','2':'##'})[String(x)]??'';
+const FLATS=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+/* Picks C# or Db (etc.) for whichever needs fewer accidentals. Double sharps/flats are never shown. */
 function spellScale(root,steps){
- const li0=LETTERS.indexOf(NOTES[root][0]);
- if(steps.length===7)return steps.map((s,i)=>{const li=(li0+i)%7;return{note:LETTERS[li]+acc(normDiff(root+s-NATURAL_PC[li])),degree:acc(normDiff(s-NATURAL_PC[i]))+(i+1)};});
- return steps.map(s=>({note:NOTES[mod(root+s)],degree:INTERVALS[s]}));
+ const names=[...new Set([NOTES[root],FLATS[root]])];
+ const spellings=names.map(name=>{
+  const flat=name.includes('b'),li0=LETTERS.indexOf(name[0]);
+  if(steps.length!==7)return steps.map(s=>({note:(flat?FLATS:NOTES)[mod(root+s)],degree:INTERVALS[s]}));
+  return steps.map((s,i)=>{const li=(li0+i)%7;return{note:LETTERS[li]+acc(normDiff(root+s-NATURAL_PC[li])),degree:acc(normDiff(s-NATURAL_PC[i]))+(i+1),pc:mod(root+s)};});
+ });
+ const cost=sp=>sp.reduce((n,x)=>n+(x.note.length>2?10:x.note.length-1),0);
+ const best=spellings.reduce((p,q)=>cost(q)<cost(p)?q:p);
+ return best.map(x=>x.note.length>2?{...x,note:(x.note.includes('b')?FLATS:NOTES)[x.pc]}:x);
 }
 /* "Bbm7" -> {root,iv,deg,scales,label} or null */
 function parseChord(text){

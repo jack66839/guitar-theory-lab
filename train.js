@@ -39,7 +39,7 @@ function makeQueue(){
  const start=Math.min(+$('startFrom').value,n-1);
  const up=[...Array(n+1).keys()].map(i=>(start+i)%n),dir=$('direction').value;
  const order=dir==='up'?up:dir==='down'?[...up].reverse():up.concat([...up].reverse().slice(1));
- return order.map((k,i)=>({title:sp[k].degree,sub:`${NOTES[root]} ${SCALES[$('trScale').value][0]}　${i+1}/${order.length}`,target:mod(root+steps[k]),root,chord:[0],degree:sp[k].degree}));
+ return order.map((k,i)=>({title:sp[k].degree,sub:`${sp[0].note} ${SCALES[$('trScale').value][0]}　${i+1}/${order.length}`,target:mod(root+steps[k]),root,chord:[0],degree:sp[k].degree}));
 }
 function reachable(pc){for(const s of strSet)for(let f=0;f<=+$('maxFret').value;f++)if((TUNING[+s]+f)%12===pc)return true;return false;}
 function nextQuestion(){

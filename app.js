@@ -1,5 +1,5 @@
 /* Fretboard explorer, chords, ear quiz, navigation */
-const noteOptions=NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+const noteOptions=NOTES.map((n,i)=>`<option value="${i}">${n===FLATS[i]?n:n+' / '+FLATS[i]}</option>`).join('');
 for(const id of ['root','chordRoot','triadRoot','dropRoot','fixedRoot','trRoot'])$(id).innerHTML=noteOptions;
 $('scale').innerHTML=$('trScale').innerHTML=SCALE_GROUPS.map(([g,list])=>`<optgroup label="${g}">${Object.entries(list).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</optgroup>`).join('');
 const chordOptions=keys=>keys.map(k=>`<option value="${k}">${CHORDS[k].name}</option>`).join('');
