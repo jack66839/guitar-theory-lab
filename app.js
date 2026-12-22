@@ -1,8 +1,11 @@
 /* Fretboard explorer, chords, ear quiz, navigation */
 const noteOptions=NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 for(const id of ['root','chordRoot','triadRoot','dropRoot','fixedRoot','trRoot'])$(id).innerHTML=noteOptions;
-$('scale').innerHTML=$('trScale').innerHTML=Object.entries(SCALES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
-$('chordType').innerHTML=$('dropType').innerHTML=Object.entries(CHORDS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+$('scale').innerHTML=$('trScale').innerHTML=SCALE_GROUPS.map(([g,list])=>`<optgroup label="${g}">${Object.entries(list).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</optgroup>`).join('');
+const chordOptions=keys=>keys.map(k=>`<option value="${k}">${CHORDS[k].name}</option>`).join('');
+const ORDER=['maj','m','aug','dim','6','m6','maj7','7','m7','mM7','m7b5','dim7','aug7','augM7']; /* object key order would put 6 and 7 first */
+$('chordType').innerHTML=chordOptions(ORDER);$('dropType').innerHTML=chordOptions(ORDER.filter(k=>CHORDS[k].iv.length===4));
+$('dropType').value='maj7';
 $('triadType').innerHTML=Object.entries(TRIADS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
 
 let labelMode='note';

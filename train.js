@@ -10,7 +10,7 @@ $('song').innerHTML=SONGS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).jo
 for(const id of ['minutes','maxFret','input','song','custom','trRoot','trScale','direction','startFrom','fixedRoot'])if(cfg[id]!==undefined)$(id).value=cfg[id];
 for(const id of ['randomRoot','transpose','playRoot'])if(cfg[id]!==undefined)$(id).checked=cfg[id];
 chips($('ivPick'),INTERVALS.map((t,i)=>[i,t]).slice(1),ivSet,saveCfg);
-chips($('degPick'),[[0,'ルート'],[1,'3度'],[2,'5度'],[3,'7度']],degSet,saveCfg);
+chips($('degPick'),[[0,'ルート'],[1,'3度'],[2,'5度'],[3,'6・7度']],degSet,saveCfg);
 chips($('strPick'),[[0,'6弦'],[1,'5弦'],[2,'4弦'],[3,'3弦'],[4,'2弦'],[5,'1弦']],strSet,saveCfg);
 function showOpts(){
  for(const k of ['interval','changes','scale'])$('opt-'+k).classList.toggle('hidden',cfg.mode!==k);
