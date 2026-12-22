@@ -1,6 +1,6 @@
 /* Four trainers: note names, intervals, chord changes, scales. */
 const SONGS=[['ii-V-I（C）','Dm7 G7 Cmaj7'],['マイナー ii-V-i（Am）','Bm7b5 E7 Am7'],['定番循環','Cmaj7 Am7 Dm7 G7'],['ブルース（A）','A7 D7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7'],['ポップ進行','C G Am F'],['王道進行','Fmaj7 G7 Em7 Am7'],['4度進行','Cmaj7 Fmaj7 Bm7b5 E7 Am7 Dm7 G7 Cmaj7'],['自分で入力','']];
-const HELP={note:'表示された音名を指板で探します。',interval:'ルートから指定の度数の音を探します。',changes:'進行するコードの構成音を狙って弾きます。',scale:'スケールを順番にたどります。'};
+const HELP={note:'表示された音名を指板で探します。',interval:'ルートから指定の度数の音を探します。',changes:'進行するコードの構成音を狙って弾きます。',scale:'スケールを順番にたどります。',ear:'耳で音程を聴き分けます。'};
 const cfg=Object.assign({mode:'note',iv:['4','7'],deg:['1'],str:['0','1','2','3','4','5']},load('cfg',{}));
 const ivSet=new Set(cfg.iv),degSet=new Set(cfg.deg),strSet=new Set(cfg.str);
 const saveCfg=()=>{cfg.iv=[...ivSet];cfg.deg=[...degSet];cfg.str=[...strSet];
@@ -13,7 +13,8 @@ chips($('ivPick'),INTERVALS.map((t,i)=>[i,t]).slice(1),ivSet,saveCfg);
 chips($('degPick'),[[0,'ルート'],[1,'3度'],[2,'5度'],[3,'6・7度'],[4,'テンション']],degSet,saveCfg);
 chips($('strPick'),[[0,'6弦'],[1,'5弦'],[2,'4弦'],[3,'3弦'],[4,'2弦'],[5,'1弦']],strSet,saveCfg);
 function showOpts(){
- for(const k of ['interval','changes','scale'])$('opt-'+k).classList.toggle('hidden',cfg.mode!==k);
+ $('common').classList.toggle('hidden',cfg.mode==='ear');
+ for(const k of ['interval','changes','scale','ear'])$('opt-'+k).classList.toggle('hidden',cfg.mode!==k);
  $('fixedRootWrap').classList.toggle('hidden',$('randomRoot').checked);
  $('customWrap').classList.toggle('hidden',SONGS[+$('song').value][1]!=='');
  $('modeHelp').textContent=HELP[cfg.mode];

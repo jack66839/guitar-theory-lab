@@ -85,10 +85,13 @@ function renderAll(){
 }
 $('orientBtn').onclick=()=>{view.vertical=!view.vertical;save('vertical',view.vertical);renderAll();window.onviewchange&&window.onviewchange();};
 $('leftyBtn').onclick=()=>{view.lefty=!view.lefty;save('lefty',view.lefty);renderAll();window.onviewchange&&window.onviewchange();};
-document.querySelectorAll('nav [data-page]').forEach(b=>b.onclick=()=>{
- window.endSession&&window.endSession();
- document.querySelectorAll('nav [data-page]').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.page));scrollTo(0,0);});
+function goPage(name){
+ window.endSession&&window.endSession();typeof player!=='undefined'&&player.stop();
+ document.querySelectorAll('nav [data-page]').forEach(x=>x.classList.toggle('on',x.dataset.page===name));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==name));scrollTo(0,0);
+}
+document.querySelectorAll('nav [data-page]').forEach(b=>b.onclick=()=>goPage(b.dataset.page));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&typeof player!=='undefined')player.stop();});
 
 let earAnswer=0,earOk=0,earTotal=0,earOpen=false;
 const EAR=['短2','長2','短3','長3','完全4','増4','完全5','短6','長6','短7','長7','8度'];

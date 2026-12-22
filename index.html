@@ -47,7 +47,14 @@
 
 <section id="train" class="page hidden">
   <div id="setup" class="panel">
-    <div class="seg" id="mode"><button data-v="note" class="on">音名</button><button data-v="interval">度数</button><button data-v="changes">進行</button><button data-v="scale">スケール</button></div>
+    <div class="seg" id="mode"><button data-v="note" class="on">音名</button><button data-v="interval">度数</button><button data-v="changes">進行</button><button data-v="scale">スケール</button><button data-v="ear">聴音</button></div>
+    <div id="opt-ear">
+      <p class="muted">C4と、もう1音を続けて鳴らします。音程を当ててください。</p>
+      <button id="earPlay" class="primary big">▶ 出題する</button>
+      <div id="earAnswers" class="grid4"></div>
+      <div id="earResult" class="feedback"></div>
+    </div>
+    <div id="common">
     <p id="modeHelp" class="muted"></p>
     <div id="opt-interval" class="opt"><span class="cap">出題する度数</span><div id="ivPick" class="chips"></div>
       <label class="check"><input type="checkbox" id="randomRoot" checked>ルートをランダムにする</label><label id="fixedRootWrap">固定ルート<select id="fixedRoot"></select></label></div>
@@ -61,6 +68,7 @@
     <label class="check"><input type="checkbox" id="playRoot" checked>ルート／コードを鳴らす</label>
     <button id="start" class="primary big">▶ 練習を始める</button>
     <p id="last" class="muted"></p>
+    </div>
   </div>
   <div id="session" class="panel hidden">
     <div class="stats"><span id="time"></span><span id="score"></span><button id="stop" class="chip">終了</button></div>
@@ -71,24 +79,24 @@
   </div>
 </section>
 
-<section id="ear" class="page hidden">
-  <div class="panel">
-    <h2>音程クイズ</h2>
-    <p class="muted">C4と、もう1音を続けて鳴らします。音程を当ててください。</p>
-    <button id="earPlay" class="primary big">▶ 出題する</button>
-    <div id="earAnswers" class="grid4"></div>
-    <div id="earResult" class="feedback"></div>
-  </div>
+<section id="songs" class="page hidden">
+  <div class="panel row"><label class="grow">キー<select id="dictKey"></select></label><label class="grow">テンポ<select id="tempo"><option>70</option><option>90</option><option selected>110</option><option>130</option><option>150</option></select></label></div>
+  <div id="dictList"></div>
+</section>
+<section id="circle" class="page hidden">
+  <div class="panel"><div id="circleSvg"></div><p class="muted">外側がメジャー、内側が平行調のマイナー。色つきの範囲が、選んだキーのダイアトニックコード（VII°以外）です。</p></div>
+  <div class="panel" id="keyInfo"></div>
 </section>
 </main>
 <nav>
-  <button class="on" data-page="fret">指板</button><button data-page="chords">コード</button><button data-page="train">練習</button><button data-page="ear">聴音</button>
+  <button class="on" data-page="fret">指板</button><button data-page="chords">コード</button><button data-page="songs">進行</button><button data-page="circle">5度圏</button><button data-page="train">練習</button>
 </nav>
 <script src="theory.js"></script>
 <script src="ui.js"></script>
 <script src="audio.js"></script>
 <script src="app.js"></script>
 <script src="train.js"></script>
+<script src="dict.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname!=='appassets.local')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
 </script>
