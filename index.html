@@ -2,98 +2,94 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10152d">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06060d">
 <title>GUITAR THEORY LAB</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="theme.css">
-</head><body>
-<header><h1>GUITAR THEORY LAB</h1><p>GUITAR THEORY · FRETBOARD · HARMONY · EAR TRAINING</p></header>
-<nav><button class="active" data-page="fret">指板</button><button data-page="harmony">ハーモニー</button><button data-page="ear">聴音</button></nav>
+</head>
+<body>
+<header>
+  <h1>GUITAR THEORY LAB</h1>
+  <button id="orientBtn" class="chip" aria-label="指板の向き"></button>
+  <button id="leftyBtn" class="chip" aria-label="利き手"></button>
+</header>
 <main>
-<section id="fret" class="page"><div class="panel"><h2>Fretboard Explorer</h2><div class="controls">
-<label>ルート<select id="root"></select></label><label>スケール<select id="scale">
-<option value="major">Major / Ionian</option><option value="dorian">Dorian</option><option value="phrygian">Phrygian</option><option value="lydian">Lydian</option><option value="mix">Mixolydian</option><option value="aeolian">Aeolian / Natural Minor</option><option value="locrian">Locrian</option><option value="harmonicMinor">Harmonic Minor</option><option value="melodicMinor">Melodic Minor</option><option value="pent">Minor Pentatonic</option><option value="majorpent">Major Pentatonic</option><option value="blues">Minor Blues</option><option value="wholeTone">Whole Tone</option><option value="halfWhole">Half-Whole Diminished</option><option value="wholeHalf">Whole-Half Diminished</option><option value="phrygianDom">Phrygian Dominant</option></select></label>
-<label>表示<select id="display"><option value="scale">スケール構成音</option><option value="all">全音名</option></select></label></div><div class="fretwrap"><div id="board" class="fretboard"></div></div><div class="muted">Standard tuning: E A D G B E / 0〜12フレット（開放弦は左の弦名に表示）</div></div><div class="panel"><h2>構成音・インターバル</h2><div id="scaleInfo" class="cards"></div></div></section>
-<section id="harmony" class="page hidden">
-<div class="panel"><h2>Chord Scale Analyzer</h2><div class="controls"><label>ルート<select id="chordRoot"></select></label><label>コード<select id="chordType"><option value="maj7">Maj7</option><option value="m7">Minor 7</option><option value="7">Dominant 7</option><option value="m7b5">Minor 7♭5</option><option value="dim7">Diminished 7</option></select></label></div><button class="primary" id="analyze" style="margin-top:12px">分析する</button><div id="analysis" class="result"></div></div>
-<div class="panel"><h2>Chord Tone Fretboard</h2><div id="chordInfo" class="cards"></div><div class="fretwrap"><div id="chordBoard" class="fretboard"></div></div><div class="muted">開放弦の音名は左端に表示。ルート音は緑、それ以外は金色。</div></div>
-<div class="panel"><h2>Triad Voicing Lab — 全転回形</h2><div class="controls"><label>ルート<select id="triadRoot"></select></label><label>トライアド<select id="triadType"><option value="major">Major</option><option value="minor">Minor</option><option value="dim">Diminished</option><option value="aug">Augmented</option></select></label><label>弦セット<select id="triadStrings"><option value="0">6〜4弦</option><option value="1">5〜3弦</option><option value="2">4〜2弦</option><option value="3">3〜1弦</option></select></label></div><div id="triadNotes" class="cards" style="margin-top:12px"></div><div id="triadResults"></div><div class="muted">基本形・第1転回形・第2転回形を同時表示。開放弦も検索対象です。</div></div>
-<div class="panel"><h2>Drop 2 Voicing Lab — 全転回形</h2><div class="controls"><label>ルート<select id="dropRoot"></select></label><label>コード<select id="dropType"><option value="maj7">Maj7</option><option value="m7">Minor 7</option><option value="7">Dominant 7</option><option value="m7b5">Minor 7♭5</option><option value="dim7">Diminished 7</option></select></label><label>弦セット<select id="dropStrings"><option value="0">6〜3弦</option><option value="1">5〜2弦</option><option value="2">4〜1弦</option></select></label></div><div id="dropNotes" class="cards" style="margin-top:12px"></div><div id="dropResults"></div><div class="muted">基本形〜第3転回形を同時表示。クローズ配置の上から2番目の声部を1オクターブ下げたDrop 2です。</div></div>
-<div class="panel"><h2>コード進行チェック</h2><label>コード進行（スペース区切り）<input id="progression" value="Dm7 G7 Cmaj7" style="width:100%"></label><button class="primary" id="progressionBtn" style="margin-top:10px">解析する</button><div id="progressionResult" class="result"></div></div></section>
-<section id="ear" class="page hidden"><div class="panel"><h2>音程トレーニング</h2><p class="muted">基準音C4と比較音を聴き分けます。</p><div class="controls"><button id="baseNote">C4を鳴らす</button><button id="compareNote">比較音を鳴らす</button><button class="primary" id="bothNotes">連続再生</button></div><label style="margin-top:14px">音程<select id="interval"><option value="1">短2度</option><option value="2">長2度</option><option value="3">短3度</option><option value="4" selected>長3度</option><option value="5">完全4度</option><option value="6">トライトーン</option><option value="7">完全5度</option><option value="8">短6度</option><option value="9">長6度</option><option value="10">短7度</option><option value="11">長7度</option><option value="12">オクターブ</option></select></label><p class="muted">音色は合成音です。実際のギター録音音源ではありません。</p></div></section>
-<footer>GUITAR THEORY LAB</footer></main>
+
+<section id="fret" class="page">
+  <div class="panel">
+    <div class="row"><label>ルート<select id="root"></select></label><label class="grow">スケール<select id="scale"></select></label></div>
+    <div class="seg" id="labelMode"><button data-v="note" class="on">音名</button><button data-v="degree">度数</button><button data-v="all">全音</button></div>
+    <div id="scaleInfo" class="tones"></div>
+    <div id="board"></div>
+  </div>
+</section>
+
+<section id="chords" class="page hidden">
+  <div class="seg tabs" id="chordTabs"><button data-v="tones" class="on">コード</button><button data-v="triad">トライアド</button><button data-v="drop2">Drop 2</button><button data-v="prog">進行</button></div>
+  <div class="panel" data-tab="tones">
+    <div class="row"><label>ルート<select id="chordRoot"></select></label><label class="grow">コード<select id="chordType"></select></label></div>
+    <div id="chordInfo" class="tones"></div><p id="chordScales" class="muted"></p><div id="chordBoard"></div>
+  </div>
+  <div class="panel hidden" data-tab="triad">
+    <div class="row"><label>ルート<select id="triadRoot"></select></label><label class="grow">種類<select id="triadType"></select></label><label>弦<select id="triadStrings"><option value="0">6〜4</option><option value="1">5〜3</option><option value="2">4〜2</option><option value="3">3〜1</option></select></label></div>
+    <div id="triadView"></div>
+  </div>
+  <div class="panel hidden" data-tab="drop2">
+    <div class="row"><label>ルート<select id="dropRoot"></select></label><label class="grow">コード<select id="dropType"></select></label><label>弦<select id="dropStrings"><option value="0">6〜3</option><option value="1">5〜2</option><option value="2">4〜1</option></select></label></div>
+    <div id="dropView"></div>
+  </div>
+  <div class="panel hidden" data-tab="prog">
+    <label>コード進行（スペース区切り）<input id="progression" value="Dm7 G7 Cmaj7" autocapitalize="off" autocomplete="off"></label>
+    <div id="progChips" class="chips"></div><div id="progInfo" class="tones"></div><p id="progScales" class="muted"></p><div id="progBoard"></div>
+  </div>
+</section>
+
+<section id="train" class="page hidden">
+  <div id="setup" class="panel">
+    <div class="seg" id="mode"><button data-v="note" class="on">音名</button><button data-v="interval">度数</button><button data-v="changes">進行</button><button data-v="scale">スケール</button></div>
+    <p id="modeHelp" class="muted"></p>
+    <div id="opt-interval" class="opt"><span class="cap">出題する度数</span><div id="ivPick" class="chips"></div>
+      <label class="check"><input type="checkbox" id="randomRoot" checked>ルートをランダムにする</label><label id="fixedRootWrap">固定ルート<select id="fixedRoot"></select></label></div>
+    <div id="opt-changes" class="opt"><label>進行<select id="song"></select></label><label id="customWrap">自分の進行<input id="custom" value="Am7 D7 Gmaj7" autocapitalize="off" autocomplete="off"></label>
+      <span class="cap">狙う音</span><div id="degPick" class="chips"></div><label class="check"><input type="checkbox" id="transpose">1周ごとに移調する</label></div>
+    <div id="opt-scale" class="opt"><div class="row"><label>ルート<select id="trRoot"></select></label><label class="grow">スケール<select id="trScale"></select></label></div>
+      <div class="row"><label class="grow">向き<select id="direction"><option value="up">上り</option><option value="down">下り</option><option value="both">往復</option></select></label><label class="grow">開始する音<select id="startFrom"><option value="0">ルート</option><option value="2">3度</option><option value="4">5度</option><option value="6">7度</option></select></label></div></div>
+    <span class="cap">使う弦</span><div id="strPick" class="chips"></div>
+    <div class="row"><label class="grow">時間<select id="minutes"><option value="0">無制限</option><option value="1">1分</option><option value="3" selected>3分</option><option value="5">5分</option><option value="10">10分</option></select></label><label class="grow">フレット<select id="maxFret"><option value="5">0〜5</option><option value="12" selected>0〜12</option></select></label></div>
+    <label>回答方法<select id="input"><option value="tap">指板をタップ</option><option value="mic">ギターを弾く（マイク）</option><option value="voice">イメージ練習（自動で答え表示）</option></select></label>
+    <label class="check"><input type="checkbox" id="playRoot" checked>ルート／コードを鳴らす</label>
+    <button id="start" class="primary big">▶ 練習を始める</button>
+    <p id="last" class="muted"></p>
+  </div>
+  <div id="session" class="panel hidden">
+    <div class="stats"><span id="time"></span><span id="score"></span><button id="stop" class="chip">終了</button></div>
+    <div id="prompt" class="prompt"></div>
+    <div id="feedback" class="feedback"></div>
+    <div class="row"><button id="replay" class="grow">🔊 もう一度</button><button id="skip" class="grow">答えを見る／次へ</button></div>
+    <div id="playBoard"></div>
+  </div>
+</section>
+
+<section id="ear" class="page hidden">
+  <div class="panel">
+    <h2>音程クイズ</h2>
+    <p class="muted">C4と、もう1音を続けて鳴らします。音程を当ててください。</p>
+    <button id="earPlay" class="primary big">▶ 出題する</button>
+    <div id="earAnswers" class="grid4"></div>
+    <div id="earResult" class="feedback"></div>
+  </div>
+</section>
+</main>
+<nav>
+  <button class="on" data-page="fret">指板</button><button data-page="chords">コード</button><button data-page="train">練習</button><button data-page="ear">聴音</button>
+</nav>
+<script src="theory.js"></script>
+<script src="ui.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+<script src="train.js"></script>
 <script>
-const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], $=id=>document.getElementById(id);
-const TUNING=[40,45,50,55,59,64], STRINGS=['E','A','D','G','B','E'];
-['root','chordRoot','triadRoot','dropRoot'].forEach(id=>{$(id).innerHTML=NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');});
-const SCALES={major:[0,2,4,5,7,9,11],dorian:[0,2,3,5,7,9,10],phrygian:[0,1,3,5,7,8,10],lydian:[0,2,4,6,7,9,11],mix:[0,2,4,5,7,9,10],aeolian:[0,2,3,5,7,8,10],locrian:[0,1,3,5,6,8,10],harmonicMinor:[0,2,3,5,7,8,11],melodicMinor:[0,2,3,5,7,9,11],pent:[0,3,5,7,10],majorpent:[0,2,4,7,9],blues:[0,3,5,6,7,10],wholeTone:[0,2,4,6,8,10],halfWhole:[0,1,3,4,6,7,9,10],wholeHalf:[0,2,3,5,6,8,9,11],phrygianDom:[0,1,4,5,7,8,10]};
-const CHORDS={maj7:{iv:[0,4,7,11],deg:['1','3','5','7']},m7:{iv:[0,3,7,10],deg:['1','♭3','5','♭7']},7:{iv:[0,4,7,10],deg:['1','3','5','♭7']},m7b5:{iv:[0,3,6,10],deg:['1','♭3','♭5','♭7']},dim7:{iv:[0,3,6,9],deg:['1','♭3','♭5','♭♭7']}};
-const TRIADS={major:{iv:[0,4,7],deg:['1','3','5']},minor:{iv:[0,3,7],deg:['1','♭3','5']},dim:{iv:[0,3,6],deg:['1','♭3','♭5']},aug:{iv:[0,4,8],deg:['1','3','♯5']}};
-function fretHeader(){return `<div class="fret-labels"><span></span>${Array.from({length:13},(_,i)=>`<span>${[3,5,7,9,12].includes(i)?i:''}</span>`).join('')}</div>`;}
-function noteDot(note,root,label=''){return `<span class="dot ${note===root?'root':'scale'}">${NOTES[note]}${label?`<small>${label}</small>`:''}</span>`;}
-const LETTERS=['C','D','E','F','G','A','B'], NATURAL_PC=[0,2,4,5,7,9,11], MAJOR_DEGREES=[0,2,4,5,7,9,11];
-function normDiff(x){while(x>6)x-=12;while(x< -6)x+=12;return x;}
-function accidental(x){return ({'-2':'bb','-1':'b','0':'','1':'#','2':'##'})[String(x)]??'';}
-function spellScale(root,scale){
- const rootLetter=LETTERS.indexOf(NOTES[root][0]);
- if(scale.length===7)return scale.map((semi,i)=>{const li=(rootLetter+i)%7;const alt=normDiff(root+semi-NATURAL_PC[li]);return {note:LETTERS[li]+accidental(alt),degree:accidental(normDiff(semi-MAJOR_DEGREES[i]))+(i+1)};});
- const names=['R','♭2','2','♭3','3','4','♭5 / ♯4','5','♭6','6','♭7','7'];
- return scale.map(semi=>({note:NOTES[(root+semi)%12],degree:names[semi]}));
-}
-function renderBoard(){
- const root=+$('root').value,scale=SCALES[$('scale').value],all=$('display').value==='all';let h=fretHeader();
- for(let s=5;s>=0;s--){const pc=TUNING[s]%12,active=scale.includes((pc-root+12)%12),cls=pc===root?'open-root':active?'open-scale':'';h+=`<div class="string"><span class="stringname ${cls}">${STRINGS[s]}</span>`;
- for(let f=0;f<=12;f++){const n=(TUNING[s]+f)%12,iv=(n-root+12)%12;h+=`<div class="fret">${f>0&&(all||scale.includes(iv))?noteDot(n,root):''}</div>`;}h+='</div>';}
- $('board').innerHTML=h;
- const spelled=spellScale(root,scale);
- $('scaleInfo').innerHTML=spelled.map(item=>`<div class="card"><strong>${item.note}</strong><span class="muted">${item.degree}</span></div>`).join('');
-}
-function renderChord(){
- const root=+$('chordRoot').value,data=CHORDS[$('chordType').value],pcs=data.iv.map(v=>(root+v)%12);
- $('chordInfo').innerHTML=data.iv.map((v,i)=>`<div class="card"><strong>${NOTES[(root+v)%12]}</strong><span class="muted">${data.deg[i]}</span></div>`).join('');
- let h=fretHeader();for(let s=5;s>=0;s--){const ix=pcs.indexOf(TUNING[s]%12);h+=`<div class="string"><span class="stringname ${ix===0?'open-root':ix>0?'open-scale':''}">${STRINGS[s]}</span>`;
- for(let f=0;f<=12;f++){const n=(TUNING[s]+f)%12,i=pcs.indexOf(n);h+=`<div class="fret">${f>0&&i>=0?noteDot(n,root):''}</div>`;}h+='</div>';}$('chordBoard').innerHTML=h;
- const names={maj7:'Ionian / Lydian',m7:'Dorian / Aeolian / Phrygian',7:'Mixolydian / Lydian Dominant / Altered',m7b5:'Locrian / Locrian Natural 2',dim7:'Whole-Half Diminished'};
- $('analysis').innerHTML=`<p><b>${NOTES[root]}${$('chordType').value}</b></p><p>Chord tones: ${pcs.map(n=>NOTES[n]).join(' · ')}</p><p>Scale candidates: ${names[$('chordType').value]}</p>`;
-}
-function findVoicings(root,pitches,start,count){
- const opts=Array.from({length:count},(_,v)=>{const pc=(root+pitches[v])%12,a=[];for(let f=0;f<=12;f++){const midi=TUNING[start+v]+f;if(midi%12===pc)a.push({fret:f,midi,stringIndex:start+v,voiceIndex:v});}return a;});
- let found=[];function walk(v,picked){if(v===count){const base=picked[0].midi;if(!picked.every((x,i)=>x.midi-base===pitches[i]-pitches[0]))return;const frets=picked.map(x=>x.fret),span=Math.max(...frets)-Math.min(...frets),opens=frets.filter(x=>x===0).length,score=span*100+frets.reduce((a,b)=>a+b,0)-opens*20;found.push({picked:[...picked],span,score});return;}
- for(const x of opts[v]){if(v&&x.midi<=picked[v-1].midi)continue;walk(v+1,[...picked,x]);}}
- walk(0,[]);found.sort((a,b)=>a.score-b.score);const unique=[];for(const x of found){const key=x.picked.map(p=>p.fret).join(',');if(!unique.some(y=>y.picked.map(p=>p.fret).join(',')===key))unique.push(x);if(unique.length===3)break;}return unique;
-}
-function boardForVoicing(voicing,labels,root){
- let h=fretHeader();for(let s=5;s>=0;s--){const open=voicing.picked.find(p=>p.stringIndex===s&&p.fret===0);const openCls=open?(open.midi%12===root?'open-root':'open-scale'):'';h+=`<div class="string"><span class="stringname ${openCls}">${STRINGS[s]}${open?`<small class="open-degree">${labels[open.voiceIndex]}</small>`:''}</span>`;
- for(let f=0;f<=12;f++){const p=voicing.picked.find(x=>x.stringIndex===s&&x.fret===f);h+=`<div class="fret">${p&&f>0?noteDot(p.midi%12,root,labels[p.voiceIndex]):''}</div>`;}h+='</div>';}return h;
-}
-function groupHtml(title,root,pitches,labels,start,count){
- const results=findVoicings(root,pitches,start,count);let h=`<div class="voicing-group"><h3>${title}</h3>`;
- if(!results.length)return h+`<div class="voicing-status">この弦セットでは0〜12フレット内に完全な配置が見つかりません。</div></div>`;
- results.forEach((v,i)=>{const pos=v.picked.map(p=>`${6-p.stringIndex}弦 ${p.fret===0?'開放':p.fret+'F'}`).join(' → ');h+=`<div class="candidate"><div class="candidate-title">候補 ${i+1}：${pos} ／ フレット幅 ${v.span}</div><div class="fretwrap"><div class="fretboard voicing-board">${boardForVoicing(v,labels,root)}</div></div></div>`;});return h+'</div>';
-}
-function renderTriads(){
- const root=+$('triadRoot').value,data=TRIADS[$('triadType').value],start=+$('triadStrings').value;
- $('triadNotes').innerHTML=data.iv.map((v,i)=>`<div class="card"><strong>${NOTES[(root+v)%12]}</strong><span class="muted">${data.deg[i]}</span></div>`).join('');
- const names=['基本形（Root position）','第1転回形（1st inversion）','第2転回形（2nd inversion）'];let h='';
- for(let inv=0;inv<3;inv++){const pitches=data.iv.slice(inv).concat(data.iv.slice(0,inv).map(x=>x+12));const labels=data.deg.slice(inv).concat(data.deg.slice(0,inv));h+=groupHtml(names[inv],root,pitches,labels,start,3);}
- $('triadResults').innerHTML=h;
-}
-function renderDrop2(){
- const root=+$('dropRoot').value,data=CHORDS[$('dropType').value],start=+$('dropStrings').value;
- $('dropNotes').innerHTML=data.iv.map((v,i)=>`<div class="card"><strong>${NOTES[(root+v)%12]}</strong><span class="muted">${data.deg[i]}</span></div>`).join('');
- const names=['基本形（Root position）','第1転回形','第2転回形','第3転回形'];let h='';
- for(let inv=0;inv<4;inv++){const close=data.iv.slice(inv).concat(data.iv.slice(0,inv).map(x=>x+12));const deg=data.deg.slice(inv).concat(data.deg.slice(0,inv));const drop=close.map(x=>x);drop[2]-=12;const pairs=drop.map((p,i)=>({p,d:deg[i]})).sort((a,b)=>a.p-b.p);h+=groupHtml(names[inv],root,pairs.map(x=>x.p),pairs.map(x=>x.d),start,4);}
- $('dropResults').innerHTML=h;
-}
-['root','scale','display'].forEach(id=>$(id).addEventListener('change',renderBoard));
-['chordRoot','chordType'].forEach(id=>$(id).addEventListener('change',renderChord));
-['triadRoot','triadType','triadStrings'].forEach(id=>$(id).addEventListener('change',renderTriads));
-['dropRoot','dropType','dropStrings'].forEach(id=>$(id).addEventListener('change',renderDrop2));
-$('analyze').onclick=renderChord;$('progressionBtn').onclick=()=>{$('progressionResult').textContent='入力されたコード：\n'+$('progression').value.trim().split(/\s+/).map((x,i)=>`${i+1}. ${x}`).join('\n')+'\n\n基本的なコード表記の確認です。';};
-let audio;function tone(midi){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=audio||new A();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=440*2**((midi-69)/12);g.gain.setValueAtTime(.001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.15,audio.currentTime+.03);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.75);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.8);}
-$('baseNote').onclick=()=>tone(60);$('compareNote').onclick=()=>tone(60+(+$('interval').value));$('bothNotes').onclick=()=>{tone(60);setTimeout(() => tone(60+(+$('interval').value)),950);};
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.page));});
-renderBoard();renderChord();renderTriads();renderDrop2();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
-</script></body></html>
+if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname!=='appassets.local')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
+</script>
+</body></html>

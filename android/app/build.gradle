@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+// The web app in the repository root is the single source; copy it into the APK.
+def webDir = layout.buildDirectory.dir('web-assets')
+def copyWeb = tasks.register('copyWeb', Copy) {
+    from(rootProject.file('..')) { include '*.html', '*.css', '*.js', '*.svg', '*.webmanifest'; exclude 'sw.js' }
+    into webDir
+}
+
+android {
+    namespace 'com.jack.guitarlab'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.jack.guitarlab'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    def ciKey = rootProject.file('signing/debug.keystore')
+    if (ciKey.exists()) {
+        signingConfigs {
+            debug {
+                storeFile ciKey
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+    sourceSets { main { assets.srcDirs += webDir.get().asFile } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+tasks.named('preBuild') { dependsOn copyWeb }

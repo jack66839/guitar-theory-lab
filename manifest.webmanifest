@@ -9,8 +9,8 @@
   "scope": "/guitar-theory-lab/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1119",
-  "theme_color": "#10151d",
+  "background_color": "#06060d",
+  "theme_color": "#06060d",
   "icons": [
     {
       "src": "icon.svg",
