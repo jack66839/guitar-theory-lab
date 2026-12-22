@@ -39,3 +39,24 @@ function chips(el,items,selected,onChange,{single=false}={}){
 }
 function seg(el,onChange){el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));onChange(b.dataset.v);};}
 const toneCards=(notes,degs)=>notes.map((n,i)=>`<span><b>${n}</b><i>${degs[i]}</i></span>`).join('');
+
+/* Small diagram showing only the frets around one voicing. */
+function miniBoard(dots){
+ const frets=dots.map(d=>d.f),max=Math.max(...frets),min=Math.min(...frets);
+ const from=max<=4?0:min,rows=Math.max(4,max-(from||1)+1),v=view.vertical;
+ const sp=24,cell=30,open=22;
+ const along=f=>open+(f===0?-11:(f-(from||1)+.5)*cell);
+ const across=s=>v?14+(view.lefty?5-s:s)*sp:14+(5-s)*sp;
+ const flip=(p,len)=>!v&&view.lefty?len-p:p;
+ const len=open+rows*cell+4, side=28+5*sp;
+ const W=v?side+20:len+4, H=v?len+4:side+18;
+ const xy=(a,c)=>v?[c,a]:[flip(a,len),c];
+ const line=(p,q,cls)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" class="${cls}"/>`;
+ let h='';
+ for(let i=0;i<=rows;i++)h+=line(xy(open+i*cell,across(0)),xy(open+i*cell,across(5)),i===0&&!from?'nut':'fretline');
+ for(let s=0;s<6;s++)h+=line(xy(open,across(s)),xy(open+rows*cell,across(s)),'string s'+s);
+ const first=from||1,[tx,ty]=v?[side+8,along(first)+4]:[flip(along(first),len),side+12];
+ h+=`<text x="${tx}" y="${ty}">${first}F</text>`;
+ for(const d of dots){const [x,y]=xy(along(d.f),across(d.s));h+=`<g class="dot ${d.kind}"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}">${d.text}</text></g>`;}
+ return `<svg viewBox="0 0 ${W} ${H}">${h}</svg>`;
+}

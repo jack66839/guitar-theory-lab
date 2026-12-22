@@ -21,19 +21,16 @@ function renderChord(){
  $('chordScales').textContent='合うスケール：'+c.scales;
  drawBoard($('chordBoard'),toneDots(root,c.iv,c.deg),{onTap:(s,f)=>tone(TUNING[s]+f)});
 }
-const pick={triad:{inv:0,pos:0},drop:{inv:0,pos:0}};
-/* One voicing at a time: choose inversion, then position. */
-function renderVoicing(key,el,root,shapes,start){
- const st=pick[key];st.inv%=shapes.length;
- const found=findVoicings(root,shapes[st.inv].pitches,start);st.pos=found.length?(st.pos+found.length)%found.length:0;
- const names=['基本形','第1転回','第2転回','第3転回'],v=found[st.pos];
- el.innerHTML=`<div class="seg">${shapes.map((_,i)=>`<button data-i="${i}" class="${i===st.inv?'on':''}">${names[i]}</button>`).join('')}</div>`+
-  (v?`<div class="pager"><button data-d="-1">◀</button><span>ポジション ${st.pos+1} / ${found.length}　幅 ${v.span}F</span><button data-d="1">▶</button></div><button class="play">🔊 鳴らす</button><div class="vb"></div>`
-    :'<p class="muted">この弦の組み合わせには配置がありません。</p>');
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.i!==undefined){st.inv=+b.dataset.i;st.pos=0;}else if(b.dataset.d)st.pos+=+b.dataset.d;else{v.picked.forEach((p,i)=>tone(p.midi,i*0.05,1.2,0.1));return;}
-  renderVoicing(key,el,root,shapes,start);};
- if(v)drawBoard(el.querySelector('.vb'),v.picked.map(p=>({s:p.s,f:p.f,text:shapes[st.inv].labels[p.v],kind:mod(p.midi-root)===0?'root':'tone'})),{maxFret:Math.max(12,...v.picked.map(p=>p.f))});
+/* Every inversion and position at once; tap a diagram to hear it. */
+function renderVoicing(el,root,shapes,start){
+ const names=['基本形','第1転回','第2転回','第3転回'],sounds=[];
+ el.innerHTML=shapes.map((sh,inv)=>{
+  const cards=findVoicings(root,sh.pitches,start).map(v=>{
+   const n=sounds.push(v.picked.map(p=>p.midi))-1;
+   return `<button class="voicing" data-n="${n}">${miniBoard(v.picked.map(p=>({s:p.s,f:p.f,text:sh.labels[p.v],kind:mod(p.midi-root)===0?'root':'tone'})))}</button>`;});
+  return `<h3>${names[inv]}</h3>`+(cards.length?`<div class="voicings${view.vertical?'':' wide'}">${cards.join('')}</div>`:'<p class="muted">この弦の組み合わせには配置がありません。</p>');
+ }).join('')+'<p class="muted">図をタップすると鳴ります。</p>';
+ el.onclick=e=>{const b=e.target.closest('.voicing');if(b)sounds[+b.dataset.n].forEach((m,i)=>tone(m,i*0.05,1.2,0.1));};
 }
 function inversions(c,drop){
  return c.iv.map((_,inv)=>{
@@ -42,8 +39,8 @@ function inversions(c,drop){
   return{pitches:a.map(x=>x.p),labels:a.map(x=>x.d)};
  });
 }
-const renderTriad=()=>renderVoicing('triad',$('triadView'),+$('triadRoot').value,inversions(TRIADS[$('triadType').value]),+$('triadStrings').value);
-const renderDrop=()=>renderVoicing('drop',$('dropView'),+$('dropRoot').value,inversions(CHORDS[$('dropType').value],true),+$('dropStrings').value);
+const renderTriad=()=>renderVoicing($('triadView'),+$('triadRoot').value,inversions(TRIADS[$('triadType').value]),+$('triadStrings').value);
+const renderDrop=()=>renderVoicing($('dropView'),+$('dropRoot').value,inversions(CHORDS[$('dropType').value],true),+$('dropStrings').value);
 let progIndex=0;
 function renderProg(){
  const words=$('progression').value.trim().split(/\s+/).filter(Boolean),list=words.map(parseChord);
