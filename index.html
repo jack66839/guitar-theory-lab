@@ -87,9 +87,13 @@
   <div class="panel"><div id="circleSvg"></div><p class="muted">外側がメジャー、内側が平行調のマイナー。色つきの範囲が、選んだキーのダイアトニックコード（VII°以外）です。</p></div>
   <div class="panel" id="keyInfo"></div>
 </section>
+<section id="theory" class="page hidden">
+  <div class="panel row"><label class="grow">キー<select id="jzKey"></select></label><label class="grow">指板の範囲<select id="jzPos"><option value="0-12">0〜12</option><option value="0-4">0〜4</option><option value="3-7">3〜7</option><option value="5-9">5〜9</option><option value="7-12">7〜12</option></select></label></div>
+  <div id="jzList"></div>
+</section>
 </main>
 <nav>
-  <button class="on" data-page="fret">指板</button><button data-page="chords">コード</button><button data-page="songs">進行</button><button data-page="circle">5度圏</button><button data-page="train">練習</button>
+  <button class="on" data-page="fret">指板</button><button data-page="chords">コード</button><button data-page="songs">進行</button><button data-page="circle">5度圏</button><button data-page="train">練習</button><button data-page="theory">理論</button>
 </nav>
 <script src="theory.js"></script>
 <script src="ui.js"></script>
@@ -97,6 +101,7 @@
 <script src="app.js"></script>
 <script src="train.js"></script>
 <script src="dict.js"></script>
+<script src="jazz.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname!=='appassets.local')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
 </script>

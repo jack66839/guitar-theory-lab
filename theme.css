@@ -85,3 +85,12 @@ h3{margin:14px 0 6px;font-size:14px;color:var(--pink)}
 .key text.min{fill:var(--cyan);font-size:13px}
 .key text.sig{font-size:10px}
 svg text.center{font-size:30px;font-weight:700;fill:var(--pink)}
+/* Theory */
+.lesson{scroll-margin-top:8px}
+.jzhead{width:100%;text-align:left;font-weight:700}
+.jzbody p{margin:8px 0;font-size:14px}
+.jzbody .big{margin:0 0 8px;min-height:44px}
+.tones.wrap{flex-wrap:wrap}
+.tones.wrap span{flex:1 0 34px}
+.tones span.mk{border-color:var(--lime)}
+.tones span.mk b{color:var(--lime)}
